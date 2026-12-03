@@ -87,7 +87,7 @@ Verified against the real channel: it resolves, and its dependencies come from b
 is already on the list. **Do not "tidy" this into a bare package name and a channel flag** —
 that is an edit to three entry scripts for one component's dependency.
 
-**The spec is pinned by build string**, currently `=*=g4c9661d9_3`. Every prerelease build
+**The spec is pinned by build string**, currently `=*=g687fe1f4_4`. Every prerelease build
 reports a git-derived version (`0.40.1.dev426+gf7100f9a`), so the version cannot tell two of
 them apart and the *build* is what names one artifact. Two things about moving it are worth
 knowing before you do: the build is not always just the hash -- a rebuild of the same commit

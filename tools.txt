@@ -136,11 +136,14 @@
 # whatever the uploaded file called it, and that mutint-core's `BreseqConformanceTestCase`
 # runs here rather than skipping. Older builds still run; they only lack the flag.
 #
-# **g4c9661d9_3 is the build pinned** (2026-11-30, breseq master's tip, read off `osx-arm64`
-# and `linux-64` repodata with the cache defeated). The 61 commits since gf2421707 are
-# prediction fixes (DP, MC, junctions near an origin or a repeat), a parallelised pipeline,
-# and three things worth knowing here, none of which needs a change in this plugin:
+# **g687fe1f4_4 is the build pinned** (2026-12-03, breseq master's tip, read off `osx-arm64`
+# and `linux-64` repodata with the cache defeated). Four things about it are worth knowing
+# here, none of which needs a change in this plugin:
 #
+#   * **breseq calls no gene conversions (CON) by default.** It marks a mutation, its RA
+#     evidence or an unassigned MC that could have come from a homologous copy with a
+#     `possible_donors=` field instead; `--predict-gene-conversions` in the arguments box turns
+#     calling back on. Nothing here passes the flag or reads the field.
 #   * **A read file may carry a read-type prefix**, `nanopore-hac:reads.fastq.gz`, and an
 #     unrecognised one stops breseq. Only a colon *before the first `/`* in a path that does
 #     not exist counts, and `tasks.run_breseq` hands breseq absolute paths -- so no name a
@@ -151,8 +154,8 @@
 #     `--apply-check` honours, so a curated mutation across the origin of a contig declared
 #     circular applies. Core's `export_gd_text` does not write it yet.
 #
-# It depends on `cnery-prerelease >=0.1.0.dev130`.
-https://barricklab.github.io/conda/::breseq-prerelease=*=g4c9661d9_3
+# It depends on `cnery-prerelease >=0.1.0.dev138`.
+https://barricklab.github.io/conda/::breseq-prerelease=*=g687fe1f4_4
 
 # fastp trims adapters off the reads before breseq sees them, when a run asks for it -- which
 # is the default. bioconda has it, so no channel prefix; `--detect_adapter_for_pe` has been in
