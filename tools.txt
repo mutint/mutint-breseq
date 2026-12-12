@@ -136,9 +136,8 @@
 # whatever the uploaded file called it, and that mutint-core's `BreseqConformanceTestCase`
 # runs here rather than skipping. Older builds still run; they only lack the flag.
 #
-# **g687fe1f4_4 is the build pinned** (2026-12-03, breseq master's tip, read off `osx-arm64`
-# and `linux-64` repodata with the cache defeated). Four things about it are worth knowing
-# here, none of which needs a change in this plugin:
+# g687fe1f4_4 (pinned 2026-12-03) brought four things worth knowing here, none of which needs
+# a change in this plugin, and all of which still hold:
 #
 #   * **breseq calls no gene conversions (CON) by default.** It marks a mutation, its RA
 #     evidence or an unassigned MC that could have come from a homologous copy with a
@@ -154,8 +153,24 @@
 #     `--apply-check` honours, so a curated mutation across the origin of a contig declared
 #     circular applies. Core's `export_gd_text` does not write it yet.
 #
-# It depends on `cnery-prerelease >=0.1.0.dev138`.
-https://barricklab.github.io/conda/::breseq-prerelease=*=g687fe1f4_4
+# **g91ca7cbe_4 is the build pinned** (2026-12-11, breseq master's tip, read off `osx-arm64`
+# and `linux-64` repodata with the cache defeated). It is the first build rooted at the
+# `v1.0.0b1` tag, so it reports `1.0.0b1.dev0+g91ca7cbe` -- the `0.40.1.devN` examples above
+# are the old scheme -- and `breseq --version` and every `#=PROGRAM` line say 1.0.0b1.
+# Nothing in this plugin or in core parses that version. Since g687fe1f4_4 it changes no flag
+# this plugin passes; what it changes is what breseq reads and writes:
+#
+#   * **A GFF3 `region` starting at 1 and ending short of its sequence is the landmark
+#     anyway**, extended to the end with a warning. It was ignored, so a circular contig read
+#     as linear and its origin came out as an unassigned JC. Core writes full-length region
+#     rows, so references MutInt stored read as they did.
+#   * **A base a `join()` lists twice is annotated at each copy** (breseq #428, dnaX's
+#     ribosomal slippage), and distinct features stay apart in breseq's GFF3.
+#   * **GenBank output drops internal keys and empty values.**
+#
+# It depends on `cnery-prerelease >=0.1.0.dev138`, as g687fe1f4_4 did; the dependency list is
+# identical.
+https://barricklab.github.io/conda/::breseq-prerelease=*=g91ca7cbe_4
 
 # fastp trims adapters off the reads before breseq sees them, when a run asks for it -- which
 # is the default. bioconda has it, so no channel prefix; `--detect_adapter_for_pe` has been in

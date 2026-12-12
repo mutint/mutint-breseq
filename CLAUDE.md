@@ -87,9 +87,9 @@ Verified against the real channel: it resolves, and its dependencies come from b
 is already on the list. **Do not "tidy" this into a bare package name and a channel flag** —
 that is an edit to three entry scripts for one component's dependency.
 
-**The spec is pinned by build string**, currently `=*=g687fe1f4_4`. Every prerelease build
-reports a git-derived version (`0.40.1.dev426+gf7100f9a`), so the version cannot tell two of
-them apart and the *build* is what names one artifact. Two things about moving it are worth
+**The spec is pinned by build string**, currently `=*=g91ca7cbe_4`. Every prerelease build
+reports a git-derived version (`1.0.0b1.dev0+g91ca7cbe`; `0.40.1.devN+g<hash>` before the
+`v1.0.0b1` tag), so the version cannot tell two of them apart and the *build* is what names one artifact. Two things about moving it are worth
 knowing before you do: the build is not always just the hash -- a rebuild of the same commit
 gets a `_N` suffix -- and a build string matching nothing fails the **whole** tools solve
 rather than falling back, taking `./mutint start` with it. `tools.txt` carries the rest,
