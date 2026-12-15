@@ -34,7 +34,7 @@
     {% else %}
         <div class="row">
             <p style="color: #666;">
-                What breseq saw in the reads that no mutation accounts for &mdash; the
+                What <i>breseq</i> saw in the reads that no mutation accounts for &mdash; the
                 <i>unassigned evidence</i> of its report &mdash; one row per item, per sample.
                 Resolve a row by adding the mutation it points at, or by naming one the sample
                 already carries; dismiss what is not worth a mutation and say why. A row stays
@@ -42,7 +42,7 @@
                 Delete tab reopens it. Re-importing a sample replaces its evidence, dismissals
                 included.
                 {% if check_url %}
-                    <b>Check curation</b> re-runs breseq with the sample's curated mutations
+                    <b>Check curation</b> re-runs <i>breseq</i> with the sample's curated mutations
                     applied and replaces this list with what is left, in the ancestor's
                     coordinates; dismissals are carried forward.
                 {% endif %}
@@ -104,7 +104,7 @@
         {% if can_edit %}
         <div id="ev-form" style="display: none;">
             <h4 style="margin-top: 0;">Add a mutation for <span id="ev-form-locus"></span></h4>
-            <p class="help-block">breseq's own suggestion, where it has one; change anything.
+            <p class="help-block"><i>breseq</i>'s own suggestion, where it has one; change anything.
                 The mutation is added to <b>{{ selected_sample.label }}</b> through the Add
                 tab's own rules, and the evidence row is resolved against it.</p>
             {% if not has_reference %}
@@ -137,7 +137,7 @@
         {% else %}
         <table class="table table-condensed evidence-table">
             <thead><tr>
-                <th>Type</th><th>Position</th><th>What breseq saw</th><th>Status</th>
+                <th>Type</th><th>Position</th><th>What <i>breseq</i> saw</th><th>Status</th>
                 <th></th>{% if can_edit %}<th></th>{% endif %}
             </tr></thead>
             <tbody>

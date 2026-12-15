@@ -114,10 +114,10 @@
             }
             if (run.report_url) {
                 bits.push('<a href="' + run.report_url + '" target="_blank">' +
-                          "breseq report</a>");
+                          "<i>breseq</i> report</a>");
             }
         } else if (run.error) {
-            bits.push('<span style="color: #a94442;">' + esc(run.error) + "</span>");
+            bits.push('<span style="color: #a94442;">' + window.mutintItalicize(run.error) + "</span>");
         }
         var log = logLink(run);
         if (log) { bits.push(log); }
@@ -444,7 +444,7 @@
         [populationInput, timePointInput, sampleInput].forEach(function (input) {
             input.disabled = mode !== "parts";
         });
-        nameHelp.textContent = NAME_HELP[mode] || "";
+        nameHelp.innerHTML = window.mutintItalicize(NAME_HELP[mode] || "");
 
         if (mode === "parts") { composeFromParts(); }
         renderList();
@@ -702,7 +702,7 @@
                     '<p style="color: #8a6d3b;">' +
                     (err.body && err.body.field === "accessions"
                         ? "" : "Could not work out what these files will be called: ") +
-                    esc(err.message || String(err)) + "</p>";
+                    window.mutintItalicize(err.message || String(err)) + "</p>";
                 // Resolved, not rejected: a launch does not wait on the preview, and the
                 // server refuses at launch whatever the preview would have refused.
                 return [];
@@ -765,7 +765,7 @@
 
     function renderError(message) {
         errorEl.innerHTML = '<div class="alert alert-danger" style="margin-top: 1em;">' +
-                            esc(message) + "</div>";
+                            window.mutintItalicize(message) + "</div>";
     }
 
     dropzone.addEventListener("click", function () { fileInput.click(); });

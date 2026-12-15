@@ -25,7 +25,7 @@
 {% if not has_reference %}
     <div class="alert alert-warning">
         <b>This experiment has no reference genome yet.</b>
-        breseq calls mutations against one, so there is nothing to run yet. Establish a
+        <i>breseq</i> calls mutations against one, so there is nothing to run yet. Establish a
         reference first &mdash; drop a GenBank, GFF3 or FASTA on the
         <a href="/import/?experiment_id={{ experiment_id }}&amp;tab=reference">Reference Sequence</a>
         tab &mdash; and this tab will offer the form.
@@ -39,7 +39,7 @@
 {% else %}
     <p>Drop this sample's FASTQ read files below, or name them by SRA accession, or both.
        Dropped files are uploaded and accessions are fetched from ENA's mirror of the archive;
-       then breseq runs against <b class="mutint-experiment-name">{{ experiment.name }}</b>'s reference genome and its output
+       then <i>breseq</i> runs against <b class="mutint-experiment-name">{{ experiment.name }}</b>'s reference genome and its output
        is imported as one sample.</p>
 
     <form id="breseq-form">
@@ -174,7 +174,7 @@
             <div class="form-group breseq-reference-grouping">
                 <label>Reference</label>
                 <p class="help-block">
-                    This experiment's sequences are passed to breseq as
+                    This experiment's sequences are passed to <i>breseq</i> as
                     <b>{{ reference_grouping }}</b>.
                     <a href="{% url 'reference_view' %}?experiment_id={{ experiment_id }}">Change
                         how they are grouped</a>
@@ -183,12 +183,12 @@
         {% endif %}
 
         <div class="form-group">
-            <label for="breseq-arguments">breseq arguments <small>(optional)</small></label>
+            <label for="breseq-arguments"><i>breseq</i> arguments <small>(optional)</small></label>
             <input type="text" class="form-control" id="breseq-arguments"
                    placeholder="e.g. -p --polymorphism-minimum-variant-coverage 4"
                    autocomplete="off">
             <small class="help-block">
-                Passed to breseq as typed. <code>-o</code> and the reference options
+                Passed to <i>breseq</i> as typed. <code>-o</code> and the reference options
                 (<code>-r</code>, and <code>-c</code> or <code>-s</code> where this
                 experiment's sequences are grouped that way) are supplied for you, and
                 <code>-j</code> defaults to every processor on this machine
@@ -213,11 +213,11 @@
                     <input type="checkbox" name="read_step" value="{{ step.name }}"
                            {% if step.checked %}checked{% endif %}
                            {% if not step.available %}disabled{% endif %}>
-                    {{ step.label }}
+                    {{ step.label|italicize }}
                 </label>
                 {% if step.description or not step.available %}
                 <small class="help-block" style="margin-top: 0;">
-                    {{ step.description }}
+                    {{ step.description|italicize }}
                     {% if not step.available %}<em>{{ step.why }}</em>{% endif %}
                 </small>
                 {% endif %}
@@ -277,7 +277,7 @@
             this genome as it is, and re-annotating afterwards cannot undo that. The notice
             above offers its log and a way to stop it.</div>
         <button type="submit" class="btn btn-primary" id="breseq-submit" disabled>
-            Run breseq</button>
+            Run <i>breseq</i></button>
         {% comment %} Clears the staged files and the accessions together, as a successful
            launch does: both are the run's input. Each staged file also carries its own
            Remove, drawn by launch.js. {% endcomment %}

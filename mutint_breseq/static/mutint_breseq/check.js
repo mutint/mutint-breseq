@@ -48,7 +48,7 @@
                 bits.push('<a href="' + run.check_report_url + '" target="_blank">check report</a>');
             }
         } else if (run.error) {
-            bits.push('<span style="color: #a94442;">' + esc(run.error) + "</span>");
+            bits.push('<span style="color: #a94442;">' + window.mutintItalicize(run.error) + "</span>");
         }
         if (run.log_url) { bits.push('<a href="' + esc(run.log_url) + '">log</a>'); }
         return bits.join(" &middot; ") || "&mdash;";
@@ -181,7 +181,7 @@
         }).catch(function (err) {
             progressEl.style.display = "none";
             errorEl.innerHTML = '<div class="alert alert-danger" style="margin-top: 1em;">' +
-                                esc((err && err.message) || "The check could not be started.") + "</div>";
+                                window.mutintItalicize((err && err.message) || "The check could not be started.") + "</div>";
             submitBtn.disabled = false;
         });
     });

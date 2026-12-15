@@ -13,12 +13,12 @@
     {% include "sample/_inputs.html" %}
 
     <p style="margin-top: 1em;">
-        A curation check re-runs breseq on this sample's reads against the reference with the
+        A curation check re-runs <i>breseq</i> on this sample's reads against the reference with the
         sample's curated mutations <b>applied first</b>. If the curation accounts for the reads,
         the run predicts nothing; whatever it still predicts, and whatever evidence it still
         cannot assign, replaces the sample's <a href="{{ evidence_url }}">Evidence</a> &mdash;
         in the coordinates of the original reference, so it lines up with the curated
-        mutations. breseq applies <b>{{ exported }}</b> mutation{{ exported|pluralize }}
+        mutations. <i>breseq</i> applies <b>{{ exported }}</b> mutation{{ exported|pluralize }}
         {% if polymorphic %}and skips <b>{{ polymorphic }}</b> polymorphic one{{ polymorphic|pluralize }}
         (frequency not 1), which it will call again{% endif %}.
     </p>
@@ -59,7 +59,7 @@
         </div>
 
         <div class="form-group">
-            <label for="check-arguments">breseq arguments</label>
+            <label for="check-arguments"><i>breseq</i> arguments</label>
             <input type="text" class="form-control" id="check-arguments" value="{{ arguments }}"
                    placeholder="as the sample was analysed">
             <small class="help-block">Prefilled from the sample's own run where there was one.

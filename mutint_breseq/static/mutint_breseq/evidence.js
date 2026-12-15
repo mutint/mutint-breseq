@@ -80,7 +80,7 @@
         }).then(function () {
             window.location.reload();
         }).catch(function (err) {
-            document.getElementById("me-error").textContent = err.message;
+            document.getElementById("me-error").innerHTML = window.mutintItalicize(err.message);
             form.showFieldErrors(err.body && err.body.errors);
         });
     }
