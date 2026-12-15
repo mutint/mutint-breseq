@@ -17,6 +17,13 @@ class BreseqConfig(AppConfig):
         from mutint_common.sample_link_registry import register_sample_link
         from mutint_common.storage_registry import register_storage_kind
         from mutint_breseq import evidence, steps, storage, views
+
+        # The log page of a run or a check links back to the page that started it and on
+        # to what it made. See `job_links`.
+        from mutint_common.job_link_registry import register_job_links
+        from mutint_breseq import tasks
+        from mutint_breseq.job_links import breseq_job_links
+        register_job_links(self, tasks.run_breseq, breseq_job_links)
         from mutint_breseq.version import __version__
 
         register_plugin_urlpatterns([

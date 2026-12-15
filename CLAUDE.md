@@ -40,6 +40,7 @@ a project's `.gitmodules` is how a component is not installed.
 | `steps.py` | this plugin's own read step: fastp trimming, registered through core's `read_step_registry` |
 | `evidence.py` | the unassigned-evidence rule (breseq's), the two writers of the `Evidence` table -- from an import and from a check -- and breseq's single-item mutation suggestions |
 | `storage.py` | the reads a sample was analysed from, kept under the sample for a check: the storage kind that counts and clears them |
+| `job_links.py` | what a run's or a check's job log links to: back to Run *breseq* or the check launcher, on to the sample's Mutations page or Evidence tab (core's `job_link_registry`) |
 | `views.py` | the launcher, the launch endpoint, the preview, the run list; the Evidence tab and its three writes; the check launcher |
 | `models.py` | `BreseqRun` (an analysis or a check), `Evidence`, and the receiver that owns a run's directory |
 | `static/mutint_breseq/launch.js` | the launcher's behaviour: the input-type menu, the boxes, the drop zone, the run list |
