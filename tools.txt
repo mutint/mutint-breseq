@@ -153,8 +153,7 @@
 #     `--apply-check` honours, so a curated mutation across the origin of a contig declared
 #     circular applies. Core's `export_gd_text` does not write it yet.
 #
-# **g91ca7cbe_4 is the build pinned** (2026-12-11, breseq master's tip, read off `osx-arm64`
-# and `linux-64` repodata with the cache defeated). It is the first build rooted at the
+# g91ca7cbe_4 (pinned 2026-12-11) is the first build rooted at the
 # `v1.0.0b1` tag, so it reports `1.0.0b1.dev0+g91ca7cbe` -- the `0.40.1.devN` examples above
 # are the old scheme -- and `breseq --version` and every `#=PROGRAM` line say 1.0.0b1.
 # Nothing in this plugin or in core parses that version. Since g687fe1f4_4 it changes no flag
@@ -168,9 +167,25 @@
 #     ribosomal slippage), and distinct features stay apart in breseq's GFF3.
 #   * **GenBank output drops internal keys and empty values.**
 #
-# It depends on `cnery-prerelease >=0.1.0.dev138`, as g687fe1f4_4 did; the dependency list is
-# identical.
-https://barricklab.github.io/conda/::breseq-prerelease=*=g91ca7cbe_4
+# Core's annotator follows the second: a gene position counts along the whole spliced gene, and
+# a base read twice is annotated in both codons.
+#
+# **g9d6a0361_4 is the build pinned** (2026-12-25, breseq master's tip, read off the repodata of
+# all four platforms with the cache defeated; it reports `1.0.0b1.dev2+g9d6a0361`). It changes
+# no flag this plugin passes. What it adds is optional keys on two GenomeDiff entries, which
+# core reads, edits and exports (`mutint_import/annotate/donor.py`):
+#
+#   * **`strand=1|-1` on a CON or INT** gives the donor's direction by itself, so its region runs
+#     start to end and one whose start is after its end crosses the origin of a circular
+#     sequence. Without the key a descending region is still the reverse complement.
+#   * **`mediated=`, `mediated_strand=` and `mob_region=` on an INT** put a mobile element at the
+#     junction, and **`delete=1`** makes it a move: the donor leaves its original place.
+#
+# An older breseq reads those keys as ones it does not know and applies something else, so a
+# curation check of a sample carrying them needs this build.
+#
+# It depends on `cnery-prerelease >=0.1.0.dev138`, as the two before it did.
+https://barricklab.github.io/conda/::breseq-prerelease=*=g9d6a0361_4
 
 # fastp trims adapters off the reads before breseq sees them, when a run asks for it -- which
 # is the default. bioconda has it, so no channel prefix; `--detect_adapter_for_pe` has been in
