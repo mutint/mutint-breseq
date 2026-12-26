@@ -1271,7 +1271,8 @@ def _nearby_mutations(sample):
     from mutint_sample.merged_calls import counted_calls
     from mutint_sample.models import MutationCall
 
-    calls = (counted_calls(MutationCall.objects.filter(sample=sample))
+    calls = (counted_calls(MutationCall.objects.filter(sample=sample)
+                           .exclude(review=MutationCall.IGNORED), everything=True)
              .select_related("mutation").order_by("mutation__seq_id", "mutation__start_position"))
     return [{"id": call.mutation_id,
              "label": "%s %s:%s %s" % (call.mutation.mutation_type, call.mutation.seq_id,
