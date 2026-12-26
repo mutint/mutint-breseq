@@ -844,9 +844,19 @@ mutations in a GenomeDiff to the reference before aligning, skips polymorphic on
 warning, and writes every entry of `output.gd` with `original_*` fields -- the same position
 in the **unmutated** reference -- beside its own, plus `original_<field>_offset` for a base
 inside sequence an applied mutation inserted. The curated file is core's
-`gd_import.export_gd_text(sample)`, written to `<run>/curated.gd` at launch and kept through
+`gd_import.export_gd_text`, written to `<run>/curated.gd` at launch and kept through
 every ending; breseq's reader never resolves the `parent_ids` column, so the dangling evidence
 ids `to_gd_line` writes are harmless.
+
+**Both follow the breseq run that counts.** A sample may hold other callers' results and a second
+breseq run (core's `CallSet`). `Evidence.source` names the run a row is from: `evidence.shown` is
+what the tab lists, another caller's file never touches the table, and
+`register_call_sets_changed_hook` removes a deleted run's rows. A check applies breseq's calls and
+those added by hand (`evidence.checked_sources`), since breseq is what is being run again.
+
+**Keep mutations edited by hand is asked at launch** (`BreseqRun.keep_edits`), because nobody is
+there when the results replace the ones that were edited. The box is drawn only where the
+experiment has edits.
 
 A check is a `BreseqRun` with `kind="check"` and `sample` set at creation (**the sample being
 checked** -- one FK read in two tenses, and `kind` says which). **One task, a branch at the

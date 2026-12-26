@@ -26,7 +26,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from mutint_import.gd_import import _parse_document
+from mutint_sample import call_sets, callers
 from mutint_sample import storage as sample_storage
+from mutint_sample.merged_calls import primary_calls
+from mutint_sample.models import Sample
 
 from mutint_breseq.models import COMPONENT, ORIGIN_CHECK, ORIGIN_IMPORT, Evidence
 
@@ -139,7 +142,34 @@ def coordinates_of(record, original=False):
         return None
 
 
-def _rows_for(sample, records, origin, original=False):
+def primary_run(sample):
+    """The name of the sample's breseq call set that counts, or None."""
+    return (sample.call_sets.filter(caller=callers.BRESEQ, is_primary=True)
+            .values_list("name", flat=True).first())
+
+
+def shown(sample):
+    """The evidence of the breseq run that counts."""
+    return Evidence.objects.filter(sample=sample, source=primary_run(sample) or callers.BRESEQ)
+
+
+def checked_sources(sample):
+    """What a curation check applies: breseq's calls and those added by hand, since breseq is
+    what is run again. None, meaning everything that counts, where breseq has no results."""
+    run = primary_run(sample)
+    if run is None:
+        return None
+    return [name for name in call_sets.sources_of(sample) if name in (run, callers.MANUAL)]
+
+
+def forget_deleted_runs(experiment_id, sample_ids):
+    """Core's call-sets-changed hook: evidence goes with the results it came with."""
+    for sample in Sample.objects.filter(pk__in=list(sample_ids)):
+        (Evidence.objects.filter(sample=sample)
+         .exclude(source__in=sample.call_sets.values("name")).delete())
+
+
+def _rows_for(sample, records, origin, source, original=False):
     rows = []
     for record in records:
         where = coordinates_of(record, original=original)
@@ -156,6 +186,7 @@ def _rows_for(sample, records, origin, original=False):
             sample=sample, evidence_type=record.type, seq_id=where.seq_id,
             position=where.position, end=where.end, seq_id_2=where.seq_id_2,
             position_2=where.position_2, source_id=_plain(record.id), origin=origin,
+            source=source,
             record=data))
     return rows
 
@@ -165,11 +196,16 @@ def replace_from_import(sample, document):
 
     The function core's sample-import hook calls. A re-import supersedes the sample, so its
     evidence -- dismissals included -- goes with it; what survives a re-import is what the
-    new file says.
+    new file says. Another caller's file says nothing about what breseq could not explain, so
+    it leaves the rows alone.
     """
-    rows = _rows_for(sample, unassigned_records(document), ORIGIN_IMPORT)
+    call_set = document.call_set
+    if call_set.caller != callers.BRESEQ or getattr(document, "records_are_converted", False):
+        return 0
+    rows = _rows_for(sample, unassigned_records(document), ORIGIN_IMPORT, call_set.name)
     with transaction.atomic():
-        Evidence.objects.filter(sample=sample, origin=ORIGIN_IMPORT).delete()
+        Evidence.objects.filter(sample=sample, source=call_set.name,
+                                origin=ORIGIN_IMPORT).delete()
         Evidence.objects.bulk_create(rows)
     return len(rows)
 
@@ -192,11 +228,13 @@ def replace_from_check(sample, output_gd_path, report_dir, run=None):
     with open(output_gd_path, "rb") as handle:
         document = _parse_document(handle)
 
-    residual = _rows_for(sample, list(document.mutations), ORIGIN_CHECK, original=True)
-    unassigned = _rows_for(sample, unassigned_records(document), ORIGIN_CHECK, original=True)
+    source = primary_run(sample) or callers.BRESEQ
+    residual = _rows_for(sample, list(document.mutations), ORIGIN_CHECK, source, original=True)
+    unassigned = _rows_for(sample, unassigned_records(document), ORIGIN_CHECK, source,
+                           original=True)
 
     dismissed = {row.match_key(): row
-                 for row in Evidence.objects.filter(sample=sample, dismissed_at__isnull=False)}
+                 for row in shown(sample).filter(dismissed_at__isnull=False)}
     carried = 0
     for row in residual + unassigned:
         earlier = dismissed.get(row.match_key())
@@ -207,7 +245,7 @@ def replace_from_check(sample, output_gd_path, report_dir, run=None):
             carried += 1
 
     with transaction.atomic():
-        Evidence.objects.filter(sample=sample).delete()
+        shown(sample).delete()
         Evidence.objects.bulk_create(residual + unassigned)
 
     stored = sample_storage.store_report(sample, report_dir, "check")
@@ -231,8 +269,8 @@ def statuses_for(rows):
     if wanted:
         sample_ids = {sample_id for sample_id, _ in wanted}
         mutation_ids = {mutation_id for _, mutation_id in wanted}
-        present = set(MutationCall.objects
-                      .filter(sample_id__in=sample_ids, mutation_id__in=mutation_ids)
+        present = set(primary_calls(MutationCall.objects.filter(
+                          sample_id__in=sample_ids, mutation_id__in=mutation_ids))
                       .values_list("sample_id", "mutation_id"))
     statuses = {}
     for row in rows:

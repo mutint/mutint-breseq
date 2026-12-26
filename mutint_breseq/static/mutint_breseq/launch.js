@@ -470,6 +470,8 @@
     // Not `populationInput`, which is the Population *name* box above -- two different
     // meanings of the word, a few lines apart.
     var populationSampleInput = document.getElementById("breseq-population-sample");
+    // Drawn only where the experiment has hand edits.
+    var keepEditsInput = document.getElementById("breseq-keep-edits");
     var coverageLimitInput = document.getElementById("breseq-coverage-limit");
     var limitCoverageInput = document.getElementById("breseq-limit-coverage");
 
@@ -894,6 +896,7 @@
                 arguments: argsInput.value,
                 read_steps: checkedReadSteps(),
                 population_sample: populationSampleInput.checked,
+                keep_edits: !!(keepEditsInput && keepEditsInput.checked),
                 // The number alone: unticked sends blank, which is already how the server
                 // spells "every read". Nothing posts the checkbox itself, so the two can
                 // never arrive disagreeing.

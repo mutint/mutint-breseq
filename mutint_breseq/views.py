@@ -22,6 +22,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 import mutint_sample.views.common
+from mutint_curate.models import MutationEdit
 from mutint_common import preferences, read_step_registry, store, tools
 from mutint_common.fileserve import serve_file
 from mutint_common.read_step_registry import STAGE_TRANSFORM
@@ -162,6 +163,8 @@ def breseq(request):
             "preferences": _embedded_preferences(request.user),
         },
         "runs": _run_rows(experiment),
+        "has_hand_edits": MutationEdit.objects.filter(
+            edit_set__experiment=experiment).exists(),
         # One checkbox per registered read step, fastp's among them.
         "read_step_choices": _read_step_choices(),
         # What the Population and Time point boxes offer. Put in the context rather than
@@ -321,6 +324,7 @@ def _run_rows(experiment, sample=None, kind=None):
             # step whose component has since been uninstalled is shown by its stored name.
             "read_steps": _step_labels(run.read_steps),
             "population_sample": run.population_sample,
+            "keep_edits": run.keep_edits,
             # What the metadata.csv row said the sample should carry, applied after import.
             "sample_details": run.sample_details or {},
             "coverage_limit": run.coverage_limit,
@@ -736,6 +740,7 @@ def launch(request):
                 sample_name=sample.name,
                 arguments=arguments,
                 read_steps=read_steps,
+                keep_edits=bool(payload.get("keep_edits", False)),
                 population_sample=population_by_name.get(sample.name, population_sample),
                 sample_details=details_by_name.get(sample.name, {}),
                 coverage_limit=coverage_limit,
@@ -1263,9 +1268,10 @@ def _nearby_mutations(sample):
     All of them, once, rather than a query per row: the page filters by distance in the
     browser, where the row's position is already in hand.
     """
+    from mutint_sample.merged_calls import counted_calls
     from mutint_sample.models import MutationCall
 
-    calls = (MutationCall.objects.filter(sample=sample)
+    calls = (counted_calls(MutationCall.objects.filter(sample=sample))
              .select_related("mutation").order_by("mutation__seq_id", "mutation__start_position"))
     return [{"id": call.mutation_id,
              "label": "%s %s:%s %s" % (call.mutation.mutation_type, call.mutation.seq_id,
@@ -1310,7 +1316,7 @@ def evidence(request):
     types = []
     check_record = {}
     if sample is not None:
-        every = list(Evidence.objects.filter(sample=sample).select_related("dismissed_by"))
+        every = list(evidence_module.shown(sample).select_related("dismissed_by"))
         statuses = evidence_module.statuses_for(every)
         for row in every:
             counts[statuses[row.pk]] += 1
@@ -1426,6 +1432,7 @@ def evidence_resolve(request):
     mutation has a call in the row's sample; linking a mutation the sample does not carry is
     refused rather than recorded as a resolution that would read as open.
     """
+    from mutint_sample.merged_calls import primary_calls
     from mutint_sample.models import Mutation, MutationCall
 
     experiment, rows, refusal = _evidence_write(request)
@@ -1436,7 +1443,7 @@ def evidence_resolve(request):
                                         experiment=experiment)
     except (Mutation.DoesNotExist, ValueError, TypeError):
         return JsonResponse({"error": "No such mutation in this experiment."}, status=404)
-    carrying = set(MutationCall.objects.filter(mutation=mutation)
+    carrying = set(primary_calls(MutationCall.objects.filter(mutation=mutation))
                    .values_list("sample_id", flat=True))
     missing = [row for row in rows if row.sample_id not in carrying]
     if missing:
@@ -1488,9 +1495,9 @@ def _reads_source_for(sample):
 
 def _curation_counts(sample):
     """How many mutations the curated `.gd` carries, and how many breseq will skip."""
-    from mutint_sample.models import MutationCall
+    from mutint_sample.call_sets import exported as export_of
 
-    calls = MutationCall.objects.filter(sample=sample)
+    calls = export_of(sample, evidence_module.checked_sources(sample)).calls
     exported = calls.count()
     polymorphic = calls.filter(frequency__isnull=False).exclude(frequency=1).count()
     return exported, polymorphic
@@ -1633,7 +1640,7 @@ def check_launch(request):
     else:
         return JsonResponse({"error": "Unknown reads source %r." % source}, status=400)
 
-    gd_text = export_gd_text(sample)
+    gd_text = export_gd_text(sample, evidence_module.checked_sources(sample))
     exported, polymorphic = _curation_counts(sample)
 
     refusal = _preflight(experiment, arguments, polymorphism=population_sample,

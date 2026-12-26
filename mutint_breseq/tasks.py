@@ -38,7 +38,7 @@ from mutint_common.read_step_registry import (
     run_read_steps,
 )
 from mutint_common.tools import ToolMissing
-from mutint_import import breseq_folder, import_lock, sra_fetch
+from mutint_import import breseq_folder, import_lock, incoming, sra_fetch
 from mutint_import.import_lock import ImportInProgress
 from mutint_jobs import jobs, logs, processes
 from mutint_sample import inputs
@@ -518,8 +518,9 @@ def _finish_analysis(run, experiment, reads, paired, downloaded, output, queue_i
         # whoever launched this run, and appears on their /jobs/ page rather than only in the
         # superuser-only unattributed list. It is the one thing this call contributes beyond
         # handing over a directory.
-        summary = breseq_folder.import_samples_into(experiment, run.directory(),
-                                                    user=run.created_by)
+        with incoming.applying(incoming.Answers(keep_edits=run.keep_edits)):
+            summary = breseq_folder.import_samples_into(experiment, run.directory(),
+                                                        user=run.created_by)
     except Exception as exc:
         _fail(run, "breseq finished but its output could not be imported: %s" % exc,
               log=output)

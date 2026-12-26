@@ -12,7 +12,8 @@ class BreseqConfig(AppConfig):
         from mutint_common.read_step_registry import STAGE_TRANSFORM, register_read_step
         from mutint_common.curate_tab_registry import register_curate_tab
         from mutint_common.plugin_registry import (
-            register_sample_import_hook, register_sequence_rename_hook,
+            register_call_sets_changed_hook, register_sample_import_hook,
+            register_sequence_rename_hook,
         )
         from mutint_common.sample_link_registry import register_sample_link
         from mutint_common.storage_registry import register_storage_kind
@@ -62,6 +63,7 @@ class BreseqConfig(AppConfig):
         # it. The tab goes in Curate's own strip rather than the sidebar because resolving
         # evidence *is* curating: add the mutation it points at, or say why not.
         register_sample_import_hook(evidence.replace_from_import)
+        register_call_sets_changed_hook(evidence.forget_deleted_runs)
         register_curate_tab('evidence', 'Evidence', url_name='breseq_evidence')
         # A rename replaces the contig names core's rows carry; the evidence rows carry the
         # same names, on both sides of a junction.

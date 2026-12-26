@@ -129,6 +129,9 @@ class BreseqRun(models.Model):
     # Analysis or check -- see `KIND_ANALYSIS`. Decides what the task does with breseq's
     # output and which tense `sample` below is read in.
     kind = models.CharField(max_length=8, choices=KIND_CHOICES, default=KIND_ANALYSIS)
+    # Whether mutations edited by hand are made again on the results this run imports over.
+    # Asked at launch, because nobody is there when the import happens.
+    keep_edits = models.BooleanField(default=False)
     # What a check was handed and what it found: `exported` and `polymorphic_skipped` (how
     # many mutations the curated `.gd` carried, and how many of those breseq applies no
     # polymorphism for), `reads_source` (`kept`, `sra` or `drop`), and afterwards
@@ -298,6 +301,9 @@ class Evidence(models.Model):
     # record with no id.
     source_id = models.IntegerField(null=True, blank=True)
     origin = models.CharField(max_length=8, choices=ORIGIN_CHOICES, default=ORIGIN_IMPORT)
+    # The name of the breseq call set this is from. A sample may keep two runs; only the one
+    # that counts is shown (`evidence.shown`), and a run's rows go when it is deleted.
+    source = models.CharField(max_length=50, default="breseq")
     # The record's attributes, verbatim -- `original_*` and `*_offset` included -- the way
     # `Mutation.genome_diff` keeps a mutation's. Read whole, per row, to draw a summary.
     record = models.JSONField(default=dict)
@@ -334,9 +340,10 @@ class Evidence(models.Model):
         """
         if self.resolved_mutation_id is None:
             return False
+        from mutint_sample.merged_calls import primary_calls
         from mutint_sample.models import MutationCall
-        return MutationCall.objects.filter(
-            sample_id=self.sample_id, mutation_id=self.resolved_mutation_id).exists()
+        return primary_calls(MutationCall.objects.filter(
+            sample_id=self.sample_id, mutation_id=self.resolved_mutation_id)).exists()
 
     @property
     def status(self):

@@ -18,6 +18,7 @@ from mutint_common import store
 from mutint_common.curate_tab_registry import get_curate_tabs
 from mutint_import import breseq_folder
 from mutint_import.tests import breseq_fixture
+from mutint_import import incoming
 from mutint_sample.models import Mutation, MutationCall, Sample
 
 from mutint_breseq import evidence
@@ -377,3 +378,46 @@ JC\t4\t.\ttest_ref\t5\t1\ttest_ref\t9\t-1\t0\toriginal_side_1_position=5\torigin
         self._check()
         row = Evidence.objects.get(evidence_type="MC")
         self.assertEqual((125, "mutated"), (row.position, row.record.get("frame")))
+
+
+class SeveralCallersTestCase(TestCase):
+    """Whose evidence it is, once a sample holds more than one caller's results."""
+
+    setUp = ImportedEvidenceTestCase.setUp
+
+    def _import_beside(self, name):
+        answers = incoming.Answers(callers={
+            "breseq": {"keep": True, "name": name, "primary": True}})
+        drop = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, drop, True)
+        breseq_fixture.write_sample(drop, "s1", gd_text=GD_WITH_EVIDENCE)
+        with incoming.applying(answers):
+            breseq_folder.import_samples_into(self.experiment, drop)
+
+    def test_only_the_run_that_counts_is_listed_and_a_deleted_run_takes_its_evidence(self):
+        from mutint_sample import call_sets
+        self._import_beside("second")
+        self.assertEqual({"breseq", "second"},
+                         set(Evidence.objects.values_list("source", flat=True)))
+        self.assertEqual({"second"}, {row.source for row in evidence.shown(self.sample)})
+        call_sets.delete(self.experiment, call_sets.select(self.experiment, name="second"))
+        self.assertEqual({"breseq"}, set(Evidence.objects.values_list("source", flat=True)))
+        self.assertEqual(2, evidence.shown(self.sample).count())
+
+    def test_another_callers_file_leaves_the_evidence_alone(self):
+        from mutint_import.gd_import import _import_one_file, prepare_experiment_by_id
+        import io
+        text = "#=GENOME_DIFF\t1.0\n#=CALLER\tgatk\nSNP\t1\t.\ttest_ref\t100\tA\n"
+        before = Evidence.objects.count()
+        _import_one_file(io.BytesIO(text.encode()), "s1.gd",
+                         prepare_experiment_by_id(self.experiment.id))
+        self.assertEqual(before, Evidence.objects.count())
+
+    def test_a_check_applies_breseq_and_hand_added_calls(self):
+        from mutint_sample.models import CallSet, MutationCall
+        CallSet.objects.create(sample=self.sample, name="gatk", caller="gatk")
+        self.assertEqual(["breseq"], evidence.checked_sources(self.sample))
+        call = MutationCall.objects.filter(sample=self.sample).first()
+        call.pk, call.source = None, "manual"
+        call.save(force_insert=True)
+        self.assertEqual(["breseq", "manual"], evidence.checked_sources(self.sample))

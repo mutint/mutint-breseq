@@ -141,6 +141,22 @@
             </small>
         </div>
 
+        {% if has_hand_edits %}
+        {% comment %} Asked here and not when the results land, since that is hours later with
+           nobody there. Only where the experiment has edits to lose. {% endcomment %}
+        <div class="checkbox" style="margin-bottom: 1em;">
+            <label>
+                <input type="checkbox" id="breseq-keep-edits">
+                Keep mutations edited by hand
+            </label>
+            <small class="help-block" style="margin-top: 0;">
+                If the sample already has results, this run replaces them, and with them any
+                mutation added, changed or deleted by hand. Select to make those edits again
+                on the new results.
+            </small>
+        </div>
+        {% endif %}
+
         {% comment %} The checkbox is what says whether coverage is limited at all, and the
            box beside it is only how much. An empty box would have had to carry both, which
            reads as an unfilled field rather than as a decision -- and a typo that a
